@@ -1,0 +1,174 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install Dependencies",
+      "type": "shell",
+      "command": "shards install",
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build All",
+      "type": "shell",
+      "command": "shards build",
+      "problemMatcher": [
+        {
+          "owner": "crystal",
+          "fileLocation": ["relative", "${workspaceFolder}"],
+          "pattern": {
+            "regexp": "^(.*):(\\d+):(\\d+): (.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "message": 4
+          }
+        }
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build Web",
+      "type": "shell",
+      "command": "shards build web",
+      "problemMatcher": ["$crystal"],
+      "group": "build"
+    },
+    {
+      "label": "Build Job Runner",
+      "type": "shell",
+      "command": "shards build job_runner",
+      "problemMatcher": ["$crystal"],
+      "group": "build"
+    },
+    {
+      "label": "Run Web Server",
+      "type": "shell",
+      "command": "./bin/web",
+      "problemMatcher": [],
+      "dependsOn": ["Build Web"],
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Web Server (Sentry)",
+      "type": "shell",
+      "command": "./dev/sentry",
+      "problemMatcher": [],
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Job Runner",
+      "type": "shell",
+      "command": "./bin/job_runner",
+      "problemMatcher": [],
+      "dependsOn": ["Build Job Runner"],
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Job Runner (Sentry)",
+      "type": "shell",
+      "command": "./dev/sentry -c .sentry.job_runner.yml",
+      "problemMatcher": [],
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Migrations",
+      "type": "shell",
+      "command": "./bin/migrate",
+      "problemMatcher": [],
+      "dependsOn": ["Build Migrate"],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build Migrate",
+      "type": "shell",
+      "command": "shards build migrate",
+      "problemMatcher": ["$crystal"],
+      "group": "build"
+    },
+    {
+      "label": "Run Tests",
+      "type": "shell",
+      "command": "crystal spec",
+      "problemMatcher": ["$crystal"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Format Code",
+      "type": "shell",
+      "command": "crystal tool format",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "silent",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Clean Build Artifacts",
+      "type": "shell",
+      "command": "rm -rf bin lib .shards",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Web Server",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/bin/web",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build Web",
+      "env": {
+        "DATABASE_URL": "postgres://postgres:postgres@postgres:5432/crystalshards",
+        "REDIS_URL": "redis://redis:6379",
+        "PORT": "3000",
+        "CRYSTAL_LOG_LEVEL": "DEBUG"
+      }
+    },
+    {
+      "name": "Debug Job Runner",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/bin/job_runner",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build Job Runner",
+      "env": {
+        "DATABASE_URL": "postgres://postgres:postgres@postgres:5432/crystalshards",
+        "REDIS_URL": "redis://redis:6379",
+        "PORT": "3000",
+        "CRYSTAL_LOG_LEVEL": "DEBUG"
+      }
+    }
+  ]
+}

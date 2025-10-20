@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/crystalshards
+      - REDIS_URL=redis://redis:6379
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - PORT=3000
+      - CRYSTAL_LOG_LEVEL=DEBUG
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - devcontainer
+
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=crystalshards
+    ports:
+      - "5432:5432"
+    networks:
+      - devcontainer
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - devcontainer
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  devcontainer:

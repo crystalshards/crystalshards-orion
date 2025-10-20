@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: crystalshards_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.8.1
+
+      - name: Cache shards
+        uses: actions/cache@v4
+        with:
+          path: |
+            lib
+            .shards
+          key: ${{ runner.os }}-shards-${{ hashFiles('shard.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-shards-
+
+      - name: Install dependencies
+        run: shards install
+
+      - name: Check formatting
+        run: crystal tool format --check
+
+      - name: Run Ameba (linter)
+        run: |
+          if [ -f "bin/ameba" ]; then
+            ./bin/ameba
+          else
+            echo "Ameba not configured, skipping..."
+          fi
+        continue-on-error: true
+
+      - name: Build application
+        run: shards build --error-trace
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/crystalshards_test
+          REDIS_URL: redis://localhost:6379
+
+      - name: Run tests
+        run: crystal spec --error-trace
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/crystalshards_test
+          REDIS_URL: redis://localhost:6379
+          CRYSTAL_LOG_LEVEL: INFO
+
+  build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        target: [web, job_runner]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build ${{ matrix.target }} image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ${{ matrix.target == 'web' && 'Dockerfile' || 'Dockerfile.job_runner' }}
+          push: false
+          tags: crystalshards-${{ matrix.target }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            TARGET=${{ matrix.target }}
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.8.1
+
+      - name: Cache shards
+        uses: actions/cache@v4
+        with:
+          path: |
+            lib
+            .shards
+          key: ${{ runner.os }}-shards-${{ hashFiles('shard.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-shards-
+
+      - name: Install dependencies
+        run: shards install
+
+      - name: Check code formatting
+        run: crystal tool format --check
+
+      - name: Run Ameba linter
+        run: |
+          if shards build ameba 2>/dev/null; then
+            ./bin/ameba
+          else
+            echo "Ameba not available as a dependency, skipping..."
+          fi
+        continue-on-error: true

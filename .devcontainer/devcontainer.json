@@ -1,0 +1,85 @@
+{
+  "name": "CrystalShards.org Development",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+
+  // Configure tool-specific properties
+  "customizations": {
+    "vscode": {
+      // VS Code extensions to install
+      "extensions": [
+        "crystal-lang-tools.crystal-lang",
+        "faustinoaq.crystal-lang",
+        "ms-azuretools.vscode-docker",
+        "eamodio.gitlens",
+        "GitHub.copilot",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "redhat.vscode-yaml",
+        "streetsidesoftware.code-spell-checker"
+      ],
+
+      // VS Code settings
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "crystal-lang.server": "crystalline",
+        "crystal-lang.problems": "build",
+        "files.watcherExclude": {
+          "**/.git/objects/**": true,
+          "**/.git/subtree-cache/**": true,
+          "**/node_modules/**": true,
+          "**/lib/**": true,
+          "**/bin/**": true
+        },
+        "editor.formatOnSave": false,
+        "editor.tabSize": 2,
+        "files.trimTrailingWhitespace": true,
+        "files.insertFinalNewline": true
+      }
+    }
+  },
+
+  // Features to add to the dev container
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "installOhMyZsh": true,
+      "upgradePackages": true
+    },
+    "ghcr.io/devcontainers/features/git:1": {
+      "version": "latest"
+    }
+  },
+
+  // Use 'forwardPorts' to make a list of ports inside the container available locally
+  "forwardPorts": [3000, 5432, 6379],
+
+  // Port attributes
+  "portsAttributes": {
+    "3000": {
+      "label": "Web Server",
+      "onAutoForward": "notify"
+    },
+    "5432": {
+      "label": "PostgreSQL"
+    },
+    "6379": {
+      "label": "Redis"
+    }
+  },
+
+  // Commands to run after container is created
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  // Commands to run after container starts
+  "postStartCommand": "echo 'Container started! Run: shards install && shards build'",
+
+  // Comment out to connect as root instead
+  "remoteUser": "vscode",
+
+  // Environment variables
+  "remoteEnv": {
+    "GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}"
+  }
+}

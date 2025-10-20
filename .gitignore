@@ -6,3 +6,5 @@
 *.dwarf
 .terraform
 .history
+.env
+.env.local
