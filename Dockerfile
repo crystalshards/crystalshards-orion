@@ -13,10 +13,16 @@ RUN shards install --production
 COPY . .
 RUN shards build --release --production --static
 
-# Import to scratch image
-FROM scratch
+# Runtime image
+FROM alpine:latest
 
-ARG TARGET
-COPY --from=builder /build/bin/* /
-COPY --from=builder /build/bin/$TARGET /.main
-COPY --from=builder /etc/ssl/cert.pem /etc/ssl1.1/
+RUN apk add --no-cache openssl ca-certificates
+
+ARG TARGET=web
+COPY --from=builder /build/bin/$TARGET /app
+COPY --from=builder /build/assets /assets
+COPY --from=builder /build/src/views /views
+COPY --from=builder /build/src/scss /scss
+
+WORKDIR /
+CMD ["/app"]

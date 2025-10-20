@@ -11,6 +11,8 @@ targets:
     main: src/web.cr
   job_runner:
     main: src/job_runner.cr
+  migrate:
+    main: src/migrate.cr
 
 dependencies:
   orion:
